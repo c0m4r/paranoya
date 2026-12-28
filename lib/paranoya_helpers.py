@@ -26,7 +26,6 @@ in the U.S. and other countries.
 import hashlib
 import os
 import re
-import string
 import sys
 import time
 import traceback
@@ -144,18 +143,12 @@ def paranoya_get_file_type(
         return "UNKNOWN"
 
 
-def paranoya_remove_non_ascii_drop(s) -> str:
+def paranoya_remove_non_ascii_drop(data: bytes) -> str:
     """
-    remove non-ascii
+    keep only printable ascii, without line breaks and other control characters,
+    so that content of a scanned file can't break or forge log lines
     """
-    nonascii = "error"
-    try:
-        # Generate a new string without disturbing characters
-        printable = set(string.printable)
-        nonascii = str(filter(lambda x: x in printable, s))
-    except Exception:
-        traceback.print_exc()
-    return nonascii
+    return "".join(chr(byte) for byte in data if 0x20 <= byte <= 0x7E)
 
 
 def paranoya_get_age(file_path: str) -> tuple[float, float, float]:
