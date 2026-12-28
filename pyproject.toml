@@ -58,6 +58,12 @@ python-downloads = "never"
 # Refuse to run with uv versions older than the features used here
 required-version = ">=0.9.17"
 
+[tool.uv.sources]
+# PyPI has no yara-python wheels for Python 3.14+ and the 4.5.4 sdist does not
+# build with OpenSSL 4 (fixed upstream in 4.5.8, which is only tagged on GitHub).
+# Older Pythons keep using the PyPI wheels. Drop this once PyPI has >= 4.5.8.
+yara-python = { git = "https://github.com/VirusTotal/yara-python", tag = "v4.5.8", marker = "python_full_version >= '3.14'" }
+
 [tool.uv.pip]
 require-hashes = true
 

@@ -136,21 +136,27 @@ hint_deps() {
     fi
 }
 
+# Created after a successful sync. uv creates .venv before installing anything,
+# so .venv alone doesn't mean that the deployment has finished
+DEPLOYED_MARKER=".venv/.deployed"
+
 # Deploy function
-# Installs exactly what uv.lock pins (hash-verified), see [tool.uv] in pyproject.toml
+# Installs exactly what uv.lock pins, see [tool.uv] in pyproject.toml
 deploy() {
     find_python
     find_uv
+    rm -f "$DEPLOYED_MARKER"
     print "Syncing .venv from uv.lock, this might take a while..."
     "$UV_BIN" sync --locked --python "$(command -v $PYTHON_BIN)" "$@"
+    touch "$DEPLOYED_MARKER"
 }
 
 trap hint_deps EXIT
 
-if [ ! -e .venv/pyvenv.cfg ]; then
-    deploy
-elif [ "$1" == "--force" ]; then
+if [ "$1" == "--force" ] && [ -e .venv/pyvenv.cfg ]; then
     deploy --reinstall
+elif [ ! -e "$DEPLOYED_MARKER" ]; then
+    deploy
 else
     print "Already installed, use --force to reinstall .venv."
 fi
